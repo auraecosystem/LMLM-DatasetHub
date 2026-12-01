@@ -51,7 +51,8 @@ def validate_record(record: Any, line: int = 0) -> list[Issue]:
             continue
         for field in sorted(set(message) - MESSAGE_FIELDS):
             issues.append(Issue("unsupported_message_field", f"Unsupported field {field!r} in {prefix}.", line))
-        if message.get("role") not in ALLOWED_ROLES:
+        role = message.get("role")
+        if not isinstance(role, str) or role not in ALLOWED_ROLES:
             issues.append(Issue("message_role", f"{prefix}.role is unsupported.", line))
         content = message.get("content")
         if not isinstance(content, str) or not content.strip():

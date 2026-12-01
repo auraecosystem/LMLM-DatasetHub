@@ -1,90 +1,50 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-MODEL_URL="https://www.kaggle.com/api/v1/models/web4app/claudeopus/transformers/default/1/download"
-OUTPUT_DIR="$HOME/Downloads"
-OUTPUT_FILE="$OUTPUT_DIR/model.tar.gz"
+usage() {
+  cat <<'USAGE'
+Usage: ./run.sh INPUT.jsonl [OUTPUT_DIR]
 
-mkdir -p "$OUTPUT_DIR"
+Validate, summarize, normalize, and create a provenance manifest for a local
+JSONL dataset. This script does not download model weights or assume credentials.
 
-echo "Downloading Claude Opus Transformers artifact..."
+Example:
+  ./run.sh data/raw/train.jsonl data/processed
+USAGE
+}
 
-curl --fail --location \
-  --retry 3 \
-  --retry-delay 3 \
-  --progress-bar \
-  --output "$OUTPUT_FILE" \
-  "$MODEL_URL"
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
 
-echo "Download completed."
+INPUT="${1:-}"
+OUTPUT_DIR="${2:-data/processed}"
 
-ls -lh "$OUTPUT_FILE"
+if [[ -z "$INPUT" ]]; then
+  usage >&2
+  exit 2
+fi
+if [[ ! -f "$INPUT" ]]; then
+  echo "Input file not found: $INPUT" >&2
+  exit 2
+fi
 
-echo "Checking archive..."
-tar -tzf "$OUTPUT_FILE" >/dev/null
+python -m pip install -e .
+mkdir -p "$OUTPUT_DIR" reports
 
-echo "Archive integrity check passed."
+echo "Validating $INPUT"
+lmlm-dataset validate "$INPUT"
 
-git clone https://github.com/auraecosystem/LMLM-DatasetHub.git
-cd LMLM-DatasetHub
+echo "Computing dataset statistics"
+lmlm-dataset stats "$INPUT" --output reports/dataset-stats.json
 
-python -m venv .venv
-source .venv/bin/activate
+echo "Normalizing records"
+lmlm-dataset normalize "$INPUT" --output "$OUTPUT_DIR/train.jsonl"
 
-pip install -e ".[dev]"
-
-pytest -q
-ruff check src tests
-
-lmlm-dataset validate train.jsonl
-
-lmlm-dataset stats train.jsonl
-
-lmlm-dataset normalize train.jsonl \
-  --output data/processed/train.jsonl
-
-lmlm-dataset manifest train.jsonl \
-  --dataset-id claude-opus-reasoning-8k \
+echo "Creating provenance manifest"
+lmlm-dataset manifest "$INPUT" \
+  --dataset-id local-dataset \
   --output reports/manifest.json
-export KAGGLE_USERNAME="your_username"
-export KAGGLE_KEY="your_api_key"
 
-curl --fail --location \
-  -u "$KAGGLE_USERNAME:$KAGGLE_KEY" \
-  -o ~/Downloads/model.tar.gz \
-  https://www.kaggle.com/api/v1/models/web4app/claudeopus/transformers/default/1/download
-
-mkdir -p ~/Models/ClaudeOpus
-
-tar -xzf ~/Downloads/model.tar.gz \
-  -C ~/Models/ClaudeOpus
-
-#!/usr/bin/env bash
-set -Eeuo pipefail
-
-MODEL_URL="https://www.kaggle.com/api/v1/models/web4app/claudeopus/transformers/default/1/download"
-OUTPUT_DIR="$HOME/Downloads"
-OUTPUT_FILE="$OUTPUT_DIR/model.tar.gz"
-
-mkdir -p "$OUTPUT_DIR"
-
-echo "Downloading Claude Opus Transformers artifact..."
-
-curl --fail --location \
-  --retry 3 \
-  --retry-delay 3 \
-  --progress-bar \
-  --output "$OUTPUT_FILE" \
-  "$MODEL_URL"
-
-echo "Download completed."
-
-ls -lh "$OUTPUT_FILE"
-
-echo "Checking archive..."
-tar -tzf "$OUTPUT_FILE" >/dev/null
-
-echo "Archive integrity check passed."
-
-find ~/Models/ClaudeOpus -type f
+echo "Dataset pipeline completed."

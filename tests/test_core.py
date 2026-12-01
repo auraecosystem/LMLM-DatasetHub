@@ -28,10 +28,15 @@ def test_normalization_preserves_source_fields():
     assert result["messages"] == source["messages"]
 
 
-def test_normalization_handles_malformed_metadata_safely():
-    source = {"messages": [{"role": "user", "content": "Q"}], "metadata": "source note"}
+def test_normalization_handles_malformed_source_fields_safely():
+    source = {
+        "messages": [{"role": "user", "content": "Q"}],
+        "metadata": {"source_fields": "legacy value"},
+        "category": "science",
+    }
     result = normalize_record(source)
-    assert result["metadata"]["source_metadata"] == "source note"
+    assert result["metadata"]["source_fields"]["source_fields_original"] == "legacy value"
+    assert result["metadata"]["source_fields"]["category"] == "science"
 
 
 def test_invalid_record_rejected():

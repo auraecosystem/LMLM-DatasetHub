@@ -1,0 +1,24 @@
+dataset:
+  id: claude-opus-reasoning-8k
+  name: Claude Opus 4.6–4.7 Reasoning
+  type: synthetic_instruction_tuning
+  format: jsonl
+  language:
+    - en
+
+  statistics:
+    examples: 8706
+    categories: 28
+    estimated_tokens: 17013533
+
+  capabilities:
+    - instruction_following
+    - coding
+    - mathematics
+    - reasoning_style
+    - multi_turn_conversation
+
+  verification:
+    source_metadata_inspected: true
+    raw_records_validated: false
+    license_verified: false

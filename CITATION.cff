@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Cite LMLM-DatasetHub when using this dataset management software."
+title: "LMLM-DatasetHub"
+type: software
+authors:
+  - family-names: Yakub
+    given-names: "Seriki walter"
+repository-code: "https://github.com/auraecosystem/LMLM-DatasetHub"

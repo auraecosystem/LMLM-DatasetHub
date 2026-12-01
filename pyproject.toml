@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lmlm-datasethub"
+version = "0.1.0"
+description = "Dataset lifecycle tools for LMLM"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Seriki walter Yakub"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+huggingface = ["datasets>=2.20"]
+training = ["torch", "transformers>=4.44", "datasets>=2.20", "trl>=0.11"]
+
+[project.scripts]
+lmlm-dataset = "lmlm_datasethub.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

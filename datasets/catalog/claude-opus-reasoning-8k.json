@@ -1,0 +1,36 @@
+{
+  "id": "claude-opus-reasoning-8k",
+  "name": "Claude Opus 4.6-4.7 Reasoning 8.7K",
+  "kind": "synthetic_instruction_tuning",
+  "format": "openai_chat_jsonl",
+  "language": ["en"],
+  "source": {
+    "type": "huggingface_storage_bucket",
+    "url": "https://huggingface.co/buckets/Seriki/claude-opus-4.6-4.7-reasoning-8.7k-bucket",
+    "teacher_models_claimed_by_source": ["Claude Opus 4.6", "Claude Opus 4.7"]
+  },
+  "reported_statistics": {
+    "examples": 8706,
+    "estimated_tokens": 17013533,
+    "categories": 28,
+    "single_turn_examples": 5252,
+    "multi_turn_examples": 3454,
+    "unique_system_prompts": 5814,
+    "average_tokens_per_example": 1954
+  },
+  "verification": {
+    "bucket_snapshot_inspected": true,
+    "raw_records_downloaded": false,
+    "statistics_recomputed": false,
+    "schema_validated": false,
+    "quality_reviewed": false,
+    "license_verified": false,
+    "benchmarks_available": false
+  },
+  "limitations": [
+    "Statistics are reported by the source documentation, not independently reproduced.",
+    "Synthetic reasoning text is not verified internal teacher-model reasoning.",
+    "The source states examples were not manually reviewed.",
+    "Safety coverage and redistribution rights are not established."
+  ]
+}

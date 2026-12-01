@@ -28,13 +28,19 @@ lmlm-dataset normalize path/to/train.jsonl --output data/processed/train.jsonl
 pytest -q
 ```
 
-Canonical JSONL record (one object per line):
+Run the complete local pipeline with `./run.sh INPUT.jsonl [OUTPUT_DIR]`. It processes a dataset already available on disk; it does not download model weights or require Kaggle credentials.
+
+## Canonical JSONL schema
+
+One JSON object per line:
 
 ```json
-{"messages":[{"role":"user","content":"Explain attention."},{"role":"assistant","content":"Attention computes contextual interactions."}],"metadata":{"source":"example","category":"science"}}
+{"messages":[{"role":"user","content":"Explain attention."},{"role":"assistant","content":"Attention computes contextual interactions."}],"metadata":{"source":"example"},"category":"science"}
 ```
 
-Schema v1.0 accepts roles `system`, `developer`, `user`, `assistant`, and `tool`; each message must have non-empty string content. Multimodal payloads and structured tool calls require explicit adapters/schema extensions and are rejected rather than flattened.
+Schema v1.0 accepts top-level fields `schema_version`, `messages`, `metadata`, `category`, and `model`. Roles are `system`, `developer`, `user`, `assistant`, and `tool`. Each message requires non-empty string content; optional message fields are `name` and `tool_call_id`. Unsupported fields, multimodal payloads, and structured tool-call structures are rejected rather than silently flattened. Extend the schema and adapters deliberately when those formats are supported.
+
+The validator reports every malformed JSON or schema-invalid non-empty line, with source line numbers, and continues scanning after errors. Blank lines are ignored.
 
 ## Initial catalog
 
@@ -46,7 +52,7 @@ Do not commit API keys, private data, large weights, or downloaded raw datasets.
 
 ## Existing repository artifacts
 
-The pre-existing HTML bucket snapshot, Kaggle-named archive, `__init__.py`, and `rossman_exp.py` are preserved unchanged. Their contents are not assumed to be a valid model checkpoint or part of this package.
+The pre-existing HTML bucket snapshot, Kaggle-named archive, legacy SQLAlchemy project model, and `rossman_exp.py` are retained. The legacy root model now imports safely when its optional SQLAlchemy/application dependencies are absent; its original model behavior remains available when those dependencies exist. These artifacts are not assumed to be a valid model checkpoint or part of the DatasetHub package.
 
 ## Optional dependencies
 
@@ -56,3 +62,4 @@ pip install -e ".[training]"
 ```
 
 See `docs/` for architecture, schema, and governance. No repository software license has yet been selected; dataset licenses are separate.
+```

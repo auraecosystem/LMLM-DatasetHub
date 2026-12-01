@@ -1,22 +1,21 @@
-cd lmlm_claude_dataset_toolkit
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-# Download the complete dataset
-python lmlm_dataset.py download \
-  --out data/raw
+usage() {
+  echo "Usage: $0 INPUT.jsonl [OUTPUT_DIR]" >&2
+  echo "Runs DatasetHub validation, statistics, normalization, and manifest generation." >&2
+}
 
-# Audit all training splits
-python lmlm_dataset.py audit \
-  data/raw/full_train.jsonl \
-  data/raw/full_train_no_reasoning.jsonl \
-  data/raw/instruct_train.jsonl \
-  --report reports/audit.json
+INPUT="${1:-}"
+OUTPUT_DIR="${2:-data/processed}"
+if [[ -z "$INPUT" || ! -f "$INPUT" ]]; then
+  usage
+  exit 2
+fi
 
-# Prepare instruction training data
-python lmlm_dataset.py prepare \
-  data/raw/instruct_train.jsonl \
-  --out data/processed/instruct.jsonl
-
-# Prepare coding training data
-python lmlm_dataset.py prepare \
-  data/raw/code_train.jsonl \
-  --out data/processed/code.jsonl
+python -m pip install -e .
+mkdir -p "$OUTPUT_DIR" reports
+lmlm-dataset validate "$INPUT"
+lmlm-dataset stats "$INPUT" --output reports/dataset-stats.json
+lmlm-dataset normalize "$INPUT" --output "$OUTPUT_DIR/train.jsonl"
+lmlm-dataset manifest "$INPUT" --dataset-id local-dataset --output reports/manifest.json

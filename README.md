@@ -54,6 +54,22 @@ Do not commit API keys, private data, large weights, or downloaded raw datasets.
 
 The pre-existing HTML bucket snapshot, Kaggle-named archive, legacy SQLAlchemy project model, and `rossman_exp.py` are retained. The legacy root model now imports safely when its optional SQLAlchemy/application dependencies are absent; its original model behavior remains available when those dependencies exist. These artifacts are not assumed to be a valid model checkpoint or part of the DatasetHub package.
 
+## Hugging Face Storage Bucket ingestion
+
+A read-only Bun S3 adapter is available for the QUBUHUB Hugging Face Storage
+Bucket. It inventories Parquet objects first and downloads only when explicitly
+requested. See [the ingestion guide](docs/HuggingFace-Storage-Bucket.md).
+
+```bash
+bun run scripts/huggingface-storage-bucket.ts
+bun run scripts/huggingface-storage-bucket.ts --prefix=main/
+bun run scripts/huggingface-storage-bucket.ts --download
+```
+
+The adapter writes local data outside the package, computes SHA-256 manifests,
+and enforces conservative download-size limits. Download success does not imply
+record validation or license verification.
+
 ## Optional dependencies
 
 ```bash

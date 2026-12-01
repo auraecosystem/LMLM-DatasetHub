@@ -1,0 +1,71 @@
+{
+  "audit_id": "lmlm-datasethub-ingestion-2026-12-01",
+  "repository": "auraecosystem/LMLM-DatasetHub",
+  "branch": "main",
+  "audit_date": "2026-12-01",
+  "status": "blocked_pending_source_records",
+  "scope": [
+    "repository raw-data inventory",
+    "catalog and source metadata inspection",
+    "source URL accessibility attempt",
+    "license evidence inventory",
+    "ingestion interface readiness"
+  ],
+  "repository_inventory": {
+    "tracked_file_count": 55,
+    "raw_dataset_files_found": [],
+    "archive_files_found": [
+      {
+        "path": "claudeopus-transformers-default-v1.tar.gz",
+        "classification": "previously inspected HTML snapshot archive",
+        "usable_as_training_data": false
+      }
+    ],
+    "catalog_files": [
+      "datasets/catalog/claude-opus-reasoning-8k.json"
+    ],
+    "license_files_found": []
+  },
+  "source": {
+    "catalog_url": "https://huggingface.co/buckets/Seriki/claude-opus-4.6-4.7-reasoning-8.7k-bucket",
+    "access_attempted": true,
+    "retrieval_result": "The exact bucket page and guessed direct file URL were not accessible through the available retrieval route. Exact-owner search returned no result.",
+    "interpretation": "Access could not be established from this execution environment. This does not prove that the bucket was deleted or is private.",
+    "substitute_sources_used": false
+  },
+  "verification": {
+    "raw_records_downloaded": false,
+    "jsonl_parse_validation": false,
+    "schema_validation": false,
+    "duplicate_analysis": false,
+    "category_statistics_recomputed": false,
+    "token_counts_recomputed": false,
+    "tokenizer_compatibility_tested": false,
+    "license_verified": false,
+    "privacy_and_safety_reviewed": false
+  },
+  "reported_source_statistics": {
+    "examples": 8706,
+    "estimated_tokens": 17013533,
+    "categories": 28,
+    "single_turn_examples": 5252,
+    "multi_turn_examples": 3454,
+    "unique_system_prompts": 5814,
+    "average_tokens_per_example": 1954,
+    "status": "unverified_source_claims"
+  },
+  "ingestion_readiness": {
+    "local_jsonl_cli_available": true,
+    "schema_validation_available": true,
+    "line_numbered_validation_available": true,
+    "normalization_available": true,
+    "sha256_manifest_available": true,
+    "end_to_end_ingestion_tested_with_source_data": false
+  },
+  "decision": "Do not ingest, train on, redistribute, or mark this dataset as verified until the original raw JSONL files and applicable license/permission evidence are available.",
+  "next_required_inputs": [
+    "Original full_train.jsonl or explicitly selected source split files",
+    "Source owner confirmation and dataset redistribution license or written permission",
+    "Optional source-provided checksums or immutable revision identifier"
+  ]
+}
